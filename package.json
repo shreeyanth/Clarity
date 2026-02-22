@@ -1,0 +1,45 @@
+{
+    "name": "clarity",
+    "version": "2.0.0",
+    "description": "Productivity app with advanced focus lock and analytics",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron .",
+        "build": "electron-builder --win --dir"
+    },
+    "devDependencies": {
+        "@electron/rebuild": "^4.0.3",
+        "electron": "^28.0.0",
+        "electron-builder": "^24.9.1",
+        "electron-packager": "^17.1.2"
+    },
+    "build": {
+        "appId": "com.clarity.app",
+        "productName": "Clarity",
+        "win": {
+            "target": "portable"
+        },
+        "asar": false,
+        "npmRebuild": false,
+        "files": [
+            "**/*",
+            "html.html",
+            "cs.css",
+            "js.js",
+            "preload.js",
+            "main.js",
+            "package.json",
+            "database.js",
+            "focus-lock-controller.js",
+            "notification-manager.js",
+            "timer-manager.js",
+            "database-adapter.js"
+        ]
+    },
+    "dependencies": {
+        "bcryptjs": "^3.0.3",
+        "bindings": "^1.5.0",
+        "node-addon-api": "^8.5.0",
+        "sql.js": "^1.13.0"
+    }
+}

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="cs.css">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- TOP BAR (with window controls for frameless window) -->
+        <header class="top-bar" style="-webkit-app-region: drag;">
+            <div class="logo"></div>
+            <div style="-webkit-app-region: no-drag;">
+                <button class="btn" onclick="openAddTaskModal('daily')">+ Daily Task</button>
+                <button class="btn" onclick="openAddTaskModal('deadline')">+ Deadline Task</button>
+            </div>
+            <!-- Window Controls -->
+            <div style="-webkit-app-region: no-drag; display: flex; gap: 0; margin-left: auto;">
+                <button onclick="if(window.windowControls) window.windowControls.minimize()"
+                    style="width: 46px; height: 32px; background: transparent; border: none; color: #888; font-size: 16px; cursor: pointer;"
+                    onmouseover="this.style.background='#333'"
+                    onmouseout="this.style.background='transparent'">−</button>
+                <button onclick="if(window.windowControls) window.windowControls.maximize()"
+                    style="width: 46px; height: 32px; background: transparent; border: none; color: #888; font-size: 12px; cursor: pointer;"
+                    onmouseover="this.style.background='#333'"
+                    onmouseout="this.style.background='transparent'">☐</button>
+                <button onclick="if(window.windowControls) window.windowControls.close()"
+                    style="width: 46px; height: 32px; background: transparent; border: none; color: #888; font-size: 14px; cursor: pointer;"
+                    onmouseover="this.style.background='#E53935'; this.style.color='white'"
+                    onmouseout="this.style.background='transparent'; this.style.color='#888'">✕</button>
+            </div>
+        </header>
+
+        <!-- SIDEBAR -->
+        <nav class="sidebar">
+            <div class="nav-section">
+                <div class="nav-title">Menu</div>
+                <button class="nav-item active" onclick="showScreen('tasks')" data-screen="tasks">
+                    <span class="nav-icon">T</span> Tasks
+                </button>
+                <button class="nav-item" onclick="showScreen('focus')" data-screen="focus">
+                    <span class="nav-icon">F</span> Focus
+                </button>
+                <button class="nav-item" onclick="showScreen('progress')" data-screen="progress">
+                    <span class="nav-icon">P</span> Progress
+                </button>
+            </div>
+            <div class="nav-section">
+                <div class="nav-title">System</div>
+                <button class="nav-item" onclick="showScreen('settings')" data-screen="settings">
+                    <span class="nav-icon">S</span> Settings
+                </button>
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TASKS -->
+            <section id="tasks" class="screen active">
+                <div class="page-header">
+                    <h1 class="page-title">Tasks</h1>
+                    <span class="text-muted" id="current-date"></span>
+                </div>
+
+                <!-- Daily Tasks Section -->
+                <div class="section">
+                    <div class="section-title">Daily Tasks</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Task</th>
+                                <th class="date-cell">Type</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="home-daily-tasks">
+                            <!-- Tasks added dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Deadline Tasks Section -->
+                <div class="section">
+                    <div class="section-title">Deadline Tasks</div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Task</th>
+                                <th class="date-cell">Deadline</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="home-deadline-tasks">
+                            <!-- Tasks added dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Habits Section (merged from standalone page) -->
+                <div class="section">
+                    <div class="section-title"
+                        style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Habits</span>
+                        <button class="btn btn-primary" onclick="openAddHabitModal()">+ Add</button>
+                    </div>
+                    <div class="habits-grid" id="habits-grid">
+                        <!-- Habits added dynamically -->
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- FOCUS -->
+            <section id="focus" class="screen">
+                <div class="page-header">
+                    <h1 class="page-title">Focus</h1>
+                </div>
+                <div class="timer-display">
+                    <div class="timer-time" id="focus-timer">25:00</div>
+                    <div class="text-muted" id="focus-label">Focus Session</div>
+                </div>
+                <div class="timer-controls">
+                    <button class="btn" onclick="resetTimer()">Reset</button>
+                    <button class="btn btn-primary" onclick="toggleTimer()" id="timer-btn"
+                        style="min-width: 80px;">Start</button>
+                </div>
+                <div class="timer-modes">
+                    <button class="btn" onclick="setTimerMode('focus')" id="mode-focus"
+                        style="background: var(--accent); color: var(--bg-primary);">25m</button>
+                    <button class="btn btn-ghost" onclick="setTimerMode('short')" id="mode-short">5m</button>
+                    <button class="btn btn-ghost" onclick="setTimerMode('long')" id="mode-long">15m</button>
+                </div>
+
+                <!-- Custom Time -->
+                <div style="margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+                    <span class="text-muted" style="font-size: 12px;">Custom:</span>
+                    <input type="number" class="input" id="custom-time-hours" placeholder="Hr" min="0" max="24"
+                        style="width: 50px; text-align: center;">
+                    <input type="number" class="input" id="custom-time-minutes" placeholder="Min" min="0" max="180"
+                        style="width: 50px; text-align: center;">
+                    <input type="number" class="input" id="custom-time-seconds" placeholder="Sec" min="0" max="60"
+                        style="width: 50px; text-align: center;">
+                    <button class="btn" onclick="setCustomTime()" style="margin-left: 4px;">Set</button>
+                </div>
+
+                <!-- Focus Lock Section -->
+                <div style="margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);">
+                    <h2 style="font-size: 14px; margin-bottom: 16px;">Focus Lock Mode</h2>
+                    <p class="text-muted" style="margin-bottom: 16px;">Lock your screen until the timer ends. You won't
+                        be able to switch windows, alt-tab, or close the app.</p>
+
+                    <div class="input-group" style="margin-bottom: 16px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <div class="input-label" style="margin-bottom: 0;">Allowed Window (optional)</div>
+                            <button class="btn btn-ghost" onclick="refreshWindowList()" title="Refresh list"
+                                style="font-size: 11px;">↻ Refresh</button>
+                        </div>
+
+                        <!-- Visual Window Picker Grid -->
+                        <div class="window-picker-grid" id="window-picker-grid">
+                            <!-- Window thumbnails added dynamically -->
+                            <div class="window-picker-item none-selected" onclick="selectAllowedWindow(this, '')"
+                                data-window="">
+                                <div class="window-picker-thumb none-thumb">
+                                    <span style="font-size: 24px;">🚫</span>
+                                </div>
+                                <div class="window-picker-name">Block All</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="allowed-window-select" value="">
+                        <p class="text-muted" style="font-size: 11px; margin-top: 8px;">Click a window to keep it
+                            accessible during Focus Lock</p>
+                    </div>
+
+                    <button class="btn" style="background: #E53935; border-color: #E53935; color: white;"
+                        onclick="showFocusWarning1()">
+                        Start Focus Lock
+                    </button>
+                </div>
+            </section>
+
+            <!-- PROGRESS -->
+            <section id="progress" class="screen">
+                <div class="page-header">
+                    <h1 class="page-title">Progress</h1>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <button class="btn btn-ghost" onclick="prevProgressYear()">◀</button>
+                        <span id="progress-year" style="font-size: 18px; font-weight: 600;">2026</span>
+                        <button class="btn btn-ghost" onclick="nextProgressYear()">▶</button>
+                    </div>
+                </div>
+
+                <!-- Excel-style monthly progress layout -->
+                <div id="progress-calendar" class="progress-calendar">
+                    <!-- Monthly rows generated dynamically -->
+                </div>
+
+                <!-- Monthly consistency graph -->
+                <div class="section" style="margin-top: 48px;">
+                    <div class="section-title">Monthly Consistency</div>
+                    <canvas id="monthly-consistency-graph" width="800" height="300"
+                        style="width: 100%; background: #1A1A1A;"></canvas>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section id="settings" class="screen">
+                <div class="page-header">
+                    <h1 class="page-title">Settings</h1>
+                </div>
+
+                <!-- Appearance -->
+                <div class="section">
+                    <div class="section-title">Appearance</div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">Light Mode</div>
+                            <div class="text-muted" style="font-size: 12px;">Switch between dark and light theme</div>
+                        </div>
+                        <button class="btn" id="theme-toggle" onclick="toggleTheme()">OFF</button>
+                    </div>
+                </div>
+
+                <!-- Notifications -->
+                <div class="section">
+                    <div class="section-title">Notifications</div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">Enable Notifications</div>
+                            <div class="text-muted" style="font-size: 12px;">Show in-app notifications</div>
+                        </div>
+                        <button class="btn" id="notifications-toggle" onclick="toggleNotifications()">ON</button>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">Notification Position</div>
+                            <div class="text-muted" style="font-size: 12px;">Where notifications appear</div>
+                        </div>
+                        <select class="input" id="notification-position"
+                            onchange="updateNotificationPosition(this.value)" style="width: 150px;">
+                            <option value="top-right">Top Right</option>
+                            <option value="bottom-right">Bottom Right</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                        <div>
+                            <div style="font-weight: 500;">Sound</div>
+                            <div class="text-muted" style="font-size: 12px;">Play sound with notifications</div>
+                        </div>
+                        <button class="btn" id="notification-sound-toggle"
+                            onclick="toggleNotificationSound()">OFF</button>
+                    </div>
+                </div>
+
+                <!-- Startup -->
+                <div class="section">
+                    <div class="section-title">Startup</div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <div style="font-weight: 500;">Launch at System Startup</div>
+                            <div class="text-muted" style="font-size: 12px;">Automatically start when Windows boots
+                            </div>
+                        </div>
+                        <button class="btn" id="startup-toggle" onclick="toggleStartup()">OFF</button>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;"
+                        id="startup-mode-container">
+                        <div>
+                            <div style="font-weight: 500;">Startup Mode</div>
+                            <div class="text-muted" style="font-size: 12px;">How the app opens on startup</div>
+                        </div>
+                        <select class="input" id="startup-mode" onchange="updateStartupMode(this.value)"
+                            style="width: 150px;">
+                            <option value="normal">Open Normally</option>
+                            <option value="minimized">Start Minimized</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="right-panel">
+            <div class="panel-section">
+                <div class="panel-title">Progress</div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progress-percent">0%</div>
+                    <div class="stat-label">Complete</div>
+                    <div class="progress-bar mt-md">
+                        <div class="fill" id="progress-bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Stats</div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stats-daily">0/3</div>
+                    <div class="stat-label">Daily</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stats-deadline">0/3</div>
+                    <div class="stat-label">Deadline</div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Weekly</div>
+                <canvas id="activity-graph" width="240" height="120" style="width: 100%; background: #1A1A1A;"></canvas>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+                    <span id="calendar-month">January 2026</span>
+                    <span class="live-clock" id="live-clock">00:00:00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <button class="btn btn-ghost" onclick="prevMonth()" style="padding: 2px 6px;">&lt;</button>
+                    <button class="btn btn-ghost" onclick="nextMonth()" style="padding: 2px 6px;">&gt;</button>
+                </div>
+                <div class="mini-calendar" id="calendar-grid">
+                    <!-- Days generated by JS -->
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="panel-title">Quick Add</div>
+                <input type="text" class="input" placeholder="Task name..." id="quick-add-input">
+                <div style="display: flex; gap: 4px; margin-top: 8px;">
+                    <button class="btn" onclick="quickAdd('daily')" style="flex: 1;">Daily</button>
+                    <button class="btn" onclick="quickAdd('deadline')" style="flex: 1;">Deadline</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ADD TASK MODAL -->
+        <div class="modal-overlay" id="add-task-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title" id="modal-task-title">New Task</div>
+                    <button class="modal-close" onclick="closeModal('add-task-modal')">X</button>
+                </div>
+                <div class="input-group">
+                    <div class="input-label">Task Name</div>
+                    <input type="text" class="input" id="new-task-name" placeholder="What needs to be done?">
+                </div>
+                <!-- Day Selection for Daily Tasks -->
+                <div class="input-group" id="days-input-group" style="display: none;">
+                    <div class="input-label">Active Days</div>
+                    <div class="day-picker">
+                        <label class="day-toggle"><input type="checkbox" value="0" checked><span>Sun</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="1" checked><span>Mon</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="2" checked><span>Tue</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="3" checked><span>Wed</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="4" checked><span>Thu</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="5" checked><span>Fri</span></label>
+                        <label class="day-toggle"><input type="checkbox" value="6" checked><span>Sat</span></label>
+                    </div>
+                    <p class="text-muted" style="font-size: 11px; margin-top: 6px;">Task will only be active on selected
+                        days</p>
+                </div>
+                <div class="input-group" id="deadline-input-group">
+                    <div class="input-label">Deadline</div>
+                    <input type="date" class="input" id="new-task-deadline">
+                </div>
+                <button class="btn btn-primary" onclick="addTask()" style="width: 100%;">Add Task</button>
+            </div>
+        </div>
+
+        <!-- ADD HABIT MODAL -->
+        <div class="modal-overlay" id="add-habit-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">New Habit</div>
+                    <button class="modal-close" onclick="closeModal('add-habit-modal')">X</button>
+                </div>
+                <div class="input-group">
+                    <div class="input-label">Habit Name</div>
+                    <input type="text" class="input" id="new-habit-name" placeholder="What habit to build?">
+                </div>
+                <button class="btn btn-primary" onclick="addHabit()" style="width: 100%;">Add Habit</button>
+            </div>
+        </div>
+
+        <!-- FOCUS WARNING 1 -->
+        <div class="modal-overlay" id="focus-warning-1">
+            <div class="modal" style="max-width: 400px;">
+                <div class="modal-header">
+                    <div class="modal-title" style="color: #FF6D00;">Warning: Focus Lock</div>
+                    <button class="modal-close" onclick="closeModal('focus-warning-1')">X</button>
+                </div>
+                <div style="background: #1A1A1A; padding: 16px; margin-bottom: 16px; border-left: 3px solid #FF6D00;">
+                    <p style="font-size: 13px; line-height: 1.6;">
+                        You are about to enter <strong>Focus Lock Mode</strong>.
+                        Your screen will be locked for the duration of the timer.
+                    </p>
+                    <ul style="font-size: 12px; color: var(--text-secondary); margin-top: 12px; padding-left: 16px;">
+                        <li>You will NOT be able to switch windows</li>
+                        <li>Alt+Tab will be disabled</li>
+                        <li>You cannot close the app until timer ends</li>
+                        <li>Make sure you have everything ready</li>
+                    </ul>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" onclick="closeModal('focus-warning-1')" style="flex: 1;">Cancel</button>
+                    <button class="btn" onclick="showFocusWarning2()"
+                        style="flex: 1; background: #FF6D00; border-color: #FF6D00; color: white;">
+                        I Understand, Continue
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOCUS WARNING 2 (FINAL) -->
+        <div class="modal-overlay" id="focus-warning-2">
+            <div class="modal" style="max-width: 400px;">
+                <div class="modal-header">
+                    <div class="modal-title" style="color: #E53935;">Final Confirmation</div>
+                </div>
+                <div style="background: #1A1A1A; padding: 16px; margin-bottom: 16px; border-left: 3px solid #E53935;">
+                    <p style="font-size: 14px; font-weight: 600; color: #E53935; margin-bottom: 8px;">
+                        ARE YOU ABSOLUTELY SURE?
+                    </p>
+                    <p style="font-size: 13px; line-height: 1.6;">
+                        Once started, you <strong>CANNOT ESCAPE</strong> until the timer completes.
+                        This is your last chance to cancel.
+                    </p>
+                    <p style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">
+                        Timer duration: <strong id="lock-duration-display">25:00</strong>
+                    </p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" onclick="closeModal('focus-warning-2')" style="flex: 1;">Go Back</button>
+                    <button class="btn" onclick="startFocusLock()"
+                        style="flex: 1; background: #E53935; border-color: #E53935; color: white;">
+                        LOCK NOW
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- In-App Notification Container -->
+    <div id="notification-container" class="notification-stack"></div>
+
+    <!-- Progress Detail Modal -->
+    <div class="modal-overlay" id="progress-detail-modal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <div class="modal-title" id="detail-date">Day Details</div>
+                <button class="modal-close" onclick="closeModal('progress-detail-modal')">✕</button>
+            </div>
+            <div id="detail-content" style="max-height: 500px; overflow-y: auto;">
+                <!-- Content populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FOCUS LOCK OVERLAY (shown when locked) - MUST be outside app-container -->
+    <div id="focus-lock-overlay"
+        style="display: none; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; min-width: 100vw; min-height: 100vh; margin: 0 !important; padding: 0 !important; background: #0A0A0A; z-index: 999999; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+        <div style="text-align: center; color: #FFFFFF;">
+            <div style="font-size: min(120px, 15vw); font-weight: 700; font-variant-numeric: tabular-nums; color: #FFFFFF;"
+                id="lock-timer-display">25:00</div>
+            <div style="font-size: min(18px, 3vw); color: #888888; margin-top: 16px;">Focus Lock Active</div>
+            <div style="margin-top: 64px; color: #555555; font-size: min(14px, 2.5vw);">
+                Stay focused. You cannot exit until the timer ends.
+            </div>
+        </div>
+    </div>
+
+    <!-- FOCUS COMPLETE POPUP -->
+    <div id="focus-complete-popup"
+        style="display: none; position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; min-width: 100vw; min-height: 100vh; margin: 0 !important; padding: 0 !important; background: #000000; z-index: 999999; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;">
+        <div style="text-align: center; padding: 48px;">
+            <div style="font-size: min(72px, 10vw); font-weight: 700; color: #FFFFFF; margin-bottom: 16px;">COMPLETE
+            </div>
+            <div style="font-size: min(20px, 3vw); color: #888888; margin-bottom: 48px;">Great work staying focused!
+            </div>
+            <button onclick="closeFocusComplete()"
+                style="padding: 16px 48px; font-size: 18px; font-weight: 600; border: none; cursor: pointer; background: linear-gradient(135deg, #E53935, #FF6D00); color: white;">
+                Continue
+            </button>
+        </div>
+    </div>
+
+    <script src="js.js"></script>
+</body>
+
+</html>
